@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Wyprawy: Irlandia 2026</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#d1fae5',
+                            DEFAULT: '#059669',
+                            dark: '#064e3b',
+                        },
+                        accent: '#d97706',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #059669;
+            color: #064e3b;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<!-- Chosen Palette: Emerald Green (Brand), Amber (Accent), Slate (Neutral text/bg). -->
+<!-- Application Structure Plan: 
+    1. Nawigacja (Sticky).
+    2. Hero: Zarys dla osób w wieku 25 lat.
+    3. Miejsca w Irlandii: Interaktywne zakładki. DODANO zakładkę "Muzyka i Folk" z informacjami o The Dublin Legends i pubach.
+    4. Wynajem Auta: Brak "Young Driver Surcharge" dla 25-latków z kalkulatorem.
+    5. Budżet (Wykres): Donut chart (Chart.js), zaktualizowany o potencjalny koszt koncertu.
+-->
+<!-- Visualization & Content Choices: 
+    - Zakładki (Tabs) -> Cel: Organizacja -> Metoda: HTML/JS.
+    - Wykres Budżetu -> Cel: Informacja/Proporcje -> Metoda: Chart.js (Doughnut).
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">☘️</span>
+                    <span class="font-bold text-brand-dark text-lg md:text-xl">Irlandia 2026</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#wstep" class="text-slate-600 hover:text-brand transition-colors">Wstęp</a>
+                    <a href="#irlandia-miejsca" class="text-slate-600 hover:text-brand transition-colors">Miejsca & Koncerty</a>
+                    <a href="#auto" class="text-slate-600 hover:text-brand transition-colors">Auto (25 lat)</a>
+                    <a href="#budzet" class="text-slate-600 hover:text-brand transition-colors">Budżet</a>
+                </div>
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200">
+            <a href="#wstep" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Wstęp</a>
+            <a href="#irlandia-miejsca" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Miejsca & Koncerty</a>
+            <a href="#auto" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Auto (25 lat)</a>
+            <a href="#budzet" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Budżet</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="wstep" class="py-20 bg-brand-dark text-white text-center">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6">Plan Wyprawy: Szmaragdowa Wyspa</h1>
+            <p class="text-lg md:text-xl text-brand-light mb-8">
+                Zarys wyjazdu na około tydzień. Przegląd najciekawszych miejsc w Irlandii, opcje na koncerty folkowe (The Dubliners / Legends) oraz analiza kosztów dla ekipy w wieku 25 lat, co skutecznie ratuje budżet wynajmu auta!
+            </p>
+            <div class="inline-flex gap-4">
+                <a href="#irlandia-miejsca" class="bg-brand hover:bg-brand-light hover:text-brand-dark text-white font-semibold py-3 px-6 rounded-lg transition-all shadow-lg">
+                    Odkryj Miejsca i Muzykę
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- Zniżki 25 lat Alert -->
+        <section class="bg-emerald-50 border-l-4 border-brand p-6 rounded-r-lg shadow-sm">
+            <h2 class="text-xl font-bold text-emerald-900 mb-2">🎓 Wiek 25 lat - Idealny kompromis!</h2>
+            <p class="text-emerald-800">
+                Mając 25 lat, wciąż łapiecie się na zniżki studenckie/młodzieżowe w wielu płatnych atrakcjach. Jednocześnie, z punktu widzenia wynajmu auta, <strong>osiągnęliście magiczną barierę</strong> i w większości firm unikniecie drakońskich opłat za "Młodego Kierowcę"!
+            </p>
+        </section>
+
+        <!-- Miejsca w Irlandii -->
+        <section id="irlandia-miejsca">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-dark mb-4">Co warto zobaczyć (i posłuchać)?</h2>
+                <p class="text-slate-600">Kliknij w zakładkę, aby sprawdzić atrakcje w regionach oraz opcje na koncerty muzyki folkowej.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200 mb-6 overflow-x-auto no-scrollbar">
+                <button class="tab-btn px-6 py-3 text-sm font-medium text-slate-500 hover:text-brand whitespace-nowrap" data-target="tab-dublin">🍺 Dublin</button>
+                <button class="tab-btn px-6 py-3 text-sm font-medium text-slate-500 hover:text-brand whitespace-nowrap" data-target="tab-west">🌊 Dziki Zachód</button>
+                <button class="tab-btn px-6 py-3 text-sm font-medium text-slate-500 hover:text-brand whitespace-nowrap" data-target="tab-south">⛰️ Południe</button>
+                <button class="tab-btn tab-active px-6 py-3 text-sm font-medium text-slate-500 hover:text-brand whitespace-nowrap" data-target="tab-music">🎻 Muzyka na żywo & Folk</button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div id="tab-dublin" class="tab-content hidden grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Guinness Storehouse</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Absolutny klasyk. Interaktywne muzeum o historii najsłynniejszego piwa, zakończone degustacją w barze na dachu z panoramą Dublina.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Bilet studencki / <26</span>
+                            <span class="font-bold text-brand">~22 EUR</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Temple Bar & Trinity College</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Kultowa dzielnica pubów. Warto też zajrzeć na kampus Trinity College i zobaczyć słynną Księgę z Kells w starej bibliotece.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Spacer / Księga z Kells</span>
+                            <span class="font-bold text-brand">0 EUR / ~16 EUR (Stud.)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-west" class="tab-content hidden grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Klify Moheru (Cliffs of Moher)</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Najsłynniejsze klify. Spektakularne widoki oceanu. Wiatr urywa głowę, ale robi niesamowite wrażenie.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Bilet ulgowy (Studencki)</span>
+                            <span class="font-bold text-brand">9 EUR</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Galway & Connemara</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Galway to najbardziej rozśpiewane i imprezowe miasteczko w Irlandii. Obok leży park narodowy Connemara - mroczne jeziora, owce i góry.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Wstęp do Parku</span>
+                            <span class="font-bold text-brand">0 EUR (Darmowy)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-south" class="tab-content hidden grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Ring of Kerry</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Malownicza, 179-kilometrowa trasa wokół półwyspu. Najlepiej objechać ją wynajętym autem, podziwiając zamki i wybrzeże.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Koszty</span>
+                            <span class="font-bold text-brand">Tylko paliwo!</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Killarney National Park</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Zamek Ross, wodospad Torc, Muckross House. Można wypożyczyć rowery i zjeździć park w jeden dzień.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Wstęp do parku</span>
+                            <span class="font-bold text-brand">0 EUR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Music Tab -->
+            <div id="tab-music" class="tab-content grid md:grid-cols-2 gap-6">
+                <div class="bg-slate-800 rounded-xl shadow-sm border border-slate-700 md:col-span-2 text-white overflow-hidden flex flex-col md:flex-row">
+                    <div class="h-64 md:h-auto md:w-1/3 bg-slate-900 flex items-center justify-center text-slate-500 text-sm font-medium border-b md:border-b-0 md:border-r border-slate-700">
+                        
+                    </div>
+                    <div class="p-6 md:w-2/3 flex flex-col">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-3xl">🎤</span>
+                            <h3 class="text-2xl font-bold">The Dubliners / The Dublin Legends</h3>
+                        </div>
+                        <p class="text-slate-300 mb-4">
+                            Oryginalny zespół "The Dubliners" zakończył działalność w 2012 roku. Jednak ich dziedzictwo jest kontynuowane przez <strong>"The Dublin Legends"</strong> (w skład którego wchodzili m.in. wieloletni członkowie Dublinersów). Grają dokładnie te same, legendarne hity! 
+                        </p>
+                        <p class="text-slate-300 mb-6 flex-1">
+                            Gdy ustalicie termin wyjazdu, koniecznie sprawdźcie ich trasę na Ticketmaster.ie. Bardzo często grają w kultowym klubie <strong>Vicar Street w Dublinie</strong>.
+                        </p>
+                        <div class="flex justify-between items-center bg-slate-700 p-3 rounded border border-slate-600 mt-auto">
+                            <span class="text-sm text-slate-300">Szacowany koszt biletu na koncert</span>
+                            <span class="font-bold text-accent">~35 - 50 EUR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">The Cobblestone (Dublin)</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Prawdziwy pub na Smithfield, znany z hasła "drinking pub with a music problem". Znajdziecie tu jedne z najlepszych darmowych sesji muzyki tradycyjnej (Trad Sessions) w Irlandii.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Wstęp na sesje muzyczne</span>
+                            <span class="font-bold text-brand">Cena piwa (~6 EUR)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div class="h-48 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-medium border-b border-slate-100">
+                        
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Miasteczko Doolin</h3>
+                        <p class="text-slate-600 mb-4 flex-1">Jeśli pojedziecie na Klify Moheru, musicie zahaczyć o Doolin. Jest to nieoficjalna "stolica irlandzkiej muzyki tradycyjnej" z fantastycznymi lokalnymi muzykami.</p>
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded mt-auto">
+                            <span class="text-sm text-slate-500">Odległość od Klifów Moheru</span>
+                            <span class="font-bold text-brand">Zaledwie 15 min autem</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wynajem auta -->
+        <section id="auto" class="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-brand-dark mb-4">Wynajem auta (Mając 25 lat)</h2>
+                <p class="text-slate-600 mb-6 text-lg">
+                    Irlandia jest bardzo trudna do zwiedzenia autobusem. Wynajem samochodu to najlepsza opcja dla grupy, a Wasz wiek bardzo w tym pomaga.
+                </p>
+                
+                <div class="space-y-4">
+                    <div class="flex gap-4 p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="text-3xl">🪪</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Brak dopłaty za wiek!</h4>
+                            <p class="text-sm text-slate-600">Dobra wiadomość: W Irlandii wiek 25 lat to zazwyczaj granica, od której wypożyczalnie <strong>nie doliczają</strong> "Young Driver Surcharge". To ogromna oszczędność rzędu 30-40 EUR dziennie w stosunku do osób 21-24 lata.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="text-3xl">💳</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Karta Kredytowa</h4>
+                            <p class="text-sm text-slate-600">Główny kierowca na 95% musi posiadać imienną, wypukłą kartę KREDYTOWĄ (nie debetową), na której firma zablokuje kaucję (od 1000 do 2500 EUR w zależności od ubezpieczenia).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="text-3xl">🛣️</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Ruch Lewostronny</h4>
+                            <p class="text-sm text-slate-600">Kierownica po prawej stronie! Zaleca się wynajęcie auta ze skrzynią automatyczną, co bardzo ułatwia pierwsze dni jazdy (choć automaty są nieco droższe).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-100 p-8 rounded-2xl text-center">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Kalkulator: Wiek 25 lat vs 21-24 lata (7 Dni)</h3>
+                
+                <div class="flex justify-center items-end gap-8 mt-8">
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-24 bg-brand rounded-t-lg transition-all duration-1000" style="height: 180px;">
+                            <span class="absolute -top-8 left-1/2 -translate-x-1/2 font-bold text-slate-700">~250 €</span>
+                        </div>
+                        <span class="mt-4 font-semibold text-sm text-slate-600 w-24">Wiek 25 lat</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-24 flex flex-col justify-end">
+                            <span class="absolute -top-8 left-1/2 -translate-x-1/2 font-bold text-slate-700">~460 €</span>
+                            <div class="w-full bg-red-400 rounded-t-lg flex items-center justify-center text-xs text-white font-bold text-center p-1" style="height: 120px;">
+                                Opłata 21-24
+                            </div>
+                            <div class="w-full bg-slate-300" style="height: 180px;"></div>
+                        </div>
+                        <span class="mt-4 font-semibold text-sm text-slate-600 w-24">Wiek 21-24</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-6">* Koszt całkowity wynajmu (bez paliwa). Podzielcie to na 4 osoby!</p>
+            </div>
+        </section>
+
+        <!-- Budżet Wykres -->
+        <section id="budzet" class="mb-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-brand-dark mb-4">Szacowany Budżet Wyprawy (7 dni / 1 osoba)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    Kalkulacja dla 4 osób (dzielicie koszt wynajmu auta). Nie zawiera lotów. Dodano rezerwę na bilet na koncert (The Dublin Legends lub inna większa impreza folkowa).
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <div class="chart-container">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+                
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6">Razem: ~640 EUR <span class="text-lg text-slate-500 font-normal">/ osobę</span></h3>
+                    
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-[#059669]"></span>
+                                <span class="text-slate-700">Noclegi (Hostele / Airbnb)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">280 €</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-[#10b981]"></span>
+                                <span class="text-slate-700">Jedzenie (Puby i Markety)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">180 €</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-[#f59e0b]"></span>
+                                <span class="text-slate-700">Auto + Ubezp. (Podział na 4 os.)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">65 €</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-[#fcd34d]"></span>
+                                <span class="text-slate-700">Paliwo (Podział na 4 os.)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">35 €</span>
+                        </li>
+                        <li class="flex justify-between items-center pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-[#64748b]"></span>
+                                <span class="text-slate-700">Atrakcje + Koncert (np. The Legends)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">80 €</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-slate-300 py-8 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2">Stworzono na potrzeby planowania wyjazdu z ekipą.</p>
+            <p class="text-sm">Dane o cenach są szacunkowe. Pamiętajcie, by bilety na koncerty kupować z wyprzedzeniem zaraz po ustaleniu daty lotów!</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mobile Menu Logic ---
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            menu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    menu.classList.add('hidden');
+                });
+            });
+
+            // --- Tabs Logic ---
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabBtns.forEach(b => {
+                        b.classList.remove('tab-active');
+                        b.classList.add('text-slate-500');
+                    });
+                    tabContents.forEach(c => c.classList.add('hidden'));
+
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-500');
+                    
+                    const targetId = btn.getAttribute('data-target');
+                    document.getElementById(targetId).classList.remove('hidden');
+                });
+            });
+
+            // --- Chart.js Implementation (Budget) ---
+            const ctx = document.getElementById('budgetChart').getContext('2d');
+            
+            const budgetData = {
+                labels: ['Noclegi', 'Jedzenie', 'Auto', 'Paliwo', 'Atrakcje/Koncert'],
+                datasets: [{
+                    data: [280, 180, 65, 35, 80],
+                    backgroundColor: [
+                        '#059669', // brand
+                        '#10b981', // brand-light
+                        '#f59e0b', // accent
+                        '#fcd34d', // accent-light
+                        '#64748b'  // neutral
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: budgetData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + ' EUR';
+                                    }
+                                    return label;
+                                }
+                            },
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { family: 'Inter', size: 14 },
+                            bodyFont: { family: 'Inter', size: 14 },
+                            padding: 12,
+                            cornerRadius: 8,
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        });
+    </script>
+</body>
+</html>
